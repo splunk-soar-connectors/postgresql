@@ -35,7 +35,9 @@ class ListTablesParams(Params):
 
 
 class ListTablesOutput(PermissiveActionOutput):
-    table_name: str | None = OutputField(example_values=["users"], cef_types=["postgres table name"], column_name="Table Name")
+    table_name: str | None = OutputField(
+        example_values=["users"], cef_types=["postgres table name"], column_name="Table Name"
+    )
     is_insertable_into: str | None = OutputField(example_values=["YES"], column_name="Insertable")
     commit_action: str | None = OutputField()
     is_typed: str | None = OutputField(example_values=["NO"])
@@ -76,7 +78,10 @@ def list_tables(params: ListTablesParams, soar: SOARClient, asset: Asset) -> lis
             raise ActionFailure(f"Error listing tables. Error string: '{e}'") from e
 
         columns = deduplicate_column_names(session._cursor.description)
-        result = [{columns[index]: column for index, column in enumerate(value)} for value in session._cursor.fetchall()]
+        result = [
+            {columns[index]: column for index, column in enumerate(value)}
+            for value in session._cursor.fetchall()
+        ]
 
     soar.set_summary(ListTablesSummary(total_tables=len(result)))
     soar.set_message("Successfully listed all tables")

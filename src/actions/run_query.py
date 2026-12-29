@@ -34,9 +34,13 @@ RUN_QUERY_VERBOSE = (
 
 
 class RunQueryParams(Params):
-    query: str = Param(description="Query string", required=True, primary=True, cef_types=["sql query"])
+    query: str = Param(
+        description="Query string", required=True, primary=True, cef_types=["sql query"]
+    )
     format_vars: str | None = Param(description="Comma separated list of variables", required=False)
-    no_commit: bool = Param(description="Do not commit changes to database", required=False, default=False)
+    no_commit: bool = Param(
+        description="Do not commit changes to database", required=False, default=False
+    )
 
 
 class RunQueryOutput(PermissiveActionOutput):
@@ -68,7 +72,9 @@ def run_query(params: RunQueryParams, soar: SOARClient, asset: Asset) -> list[Ru
         try:
             _, result = get_rows(session._cursor)
         except Exception as e:
-            raise ActionFailure(f"Unable to retrieve results from query. Error string: '{e}'") from e
+            raise ActionFailure(
+                f"Unable to retrieve results from query. Error string: '{e}'"
+            ) from e
 
         total_rows = max(session._cursor.rowcount, 0)
 

@@ -148,7 +148,10 @@ def test_connection_failure_does_not_expose_database_details(asset, database):
 def test_run_query_keeps_duplicate_columns_dates_and_csv_values(asset, database):
     _, connection, cursor = database
     cursor.description = [("value",), ("value",), ("created",)]
-    cursor.fetchall.return_value = [("one", "two", date(2026, 1, 2)), ("three", "four", datetime(2026, 1, 2, 3, 4))]
+    cursor.fetchall.return_value = [
+        ("one", "two", date(2026, 1, 2)),
+        ("three", "four", datetime(2026, 1, 2, 3, 4)),
+    ]
     cursor.rowcount = 2
     soar = MagicMock()
 
@@ -172,7 +175,9 @@ def test_run_query_reuses_connection_across_parameter_sets(asset, database):
     run_query_batch(parameters, MagicMock(), asset)
 
     connect.assert_called_once()
-    assert [call.args[0] for call in cursor.execute.call_args_list] == [param["query"] for param in parameters]
+    assert [call.args[0] for call in cursor.execute.call_args_list] == [
+        param["query"] for param in parameters
+    ]
     connection.commit.assert_called_once()
     connection.close.assert_called_once()
 
@@ -196,7 +201,11 @@ def test_list_columns_preserves_numeric_precision_and_sets_summary(asset, databa
 
     assert output[0].model_dump()["datetime_precision"] == 6
     assert soar.set_summary.call_args.args[0].total_columns == 1
-    numeric_paths = {field["data_path"] for field in ListColumnsOutput._to_json_schema() if field["data_type"] == "numeric"}
+    numeric_paths = {
+        field["data_path"]
+        for field in ListColumnsOutput._to_json_schema()
+        if field["data_type"] == "numeric"
+    }
     assert {
         "action_result.data.*.datetime_precision",
         "action_result.data.*.interval_precision",
@@ -222,7 +231,9 @@ def test_query_widget_keeps_each_result_and_empty_state():
     empty_result = SimpleNamespace(get_data=lambda: [])
     context = {}
 
-    html = display_query_results(None, [(None, [first_result, second_result, empty_result])], context)
+    html = display_query_results(
+        None, [(None, [first_result, second_result, empty_result])], context
+    )
 
     assert [result["headers"] for result in context["results"]] == [["a", "z"], ["b"], []]
     assert html.count('<table class="phantom-table dataTable">') == 2

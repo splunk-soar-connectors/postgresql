@@ -19,10 +19,18 @@ class Asset(BaseAsset):
     # Keep SOAR's per-asset advanced environment variables available to auth.py.
     model_config = ConfigDict(arbitrary_types_allowed=True, extra="allow")
 
-    host: str = AssetField(description="Hostname or IP address", required=True, category=FieldCategory.CONNECTIVITY)
-    username: str = AssetField(description="Username", required=True, category=FieldCategory.CONNECTIVITY)
-    password: str = AssetField(description="Password", required=True, sensitive=True, category=FieldCategory.CONNECTIVITY)
-    database: str = AssetField(description="Database", required=True, category=FieldCategory.CONNECTIVITY)
+    host: str = AssetField(
+        description="Hostname or IP address", required=True, category=FieldCategory.CONNECTIVITY
+    )
+    username: str = AssetField(
+        description="Username", required=True, category=FieldCategory.CONNECTIVITY
+    )
+    password: str = AssetField(
+        description="Password", required=True, sensitive=True, category=FieldCategory.CONNECTIVITY
+    )
+    database: str = AssetField(
+        description="Database", required=True, category=FieldCategory.CONNECTIVITY
+    )
     other: str | None = AssetField(
         description="JSON object of supported non-file libpq connection parameters. The verify_server_cert setting overrides sslmode",
         required=False,

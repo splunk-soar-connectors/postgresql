@@ -26,7 +26,9 @@ logger = getLogger()
 
 
 class ListColumnsParams(Params):
-    table_name: str = Param(description="Name of table", required=True, primary=True, cef_types=["postgres table name"])
+    table_name: str = Param(
+        description="Name of table", required=True, primary=True, cef_types=["postgres table name"]
+    )
     table_schema: str = Param(description="Table schema", required=False, default="public")
 
 
@@ -70,7 +72,9 @@ class ListColumnsOutput(PermissiveActionOutput):
     scope_name: str | None = OutputField()
     scope_schema: str | None = OutputField()
     table_catalog: str | None = OutputField(example_values=["postgres"])
-    table_name: str | None = OutputField(example_values=["users"], cef_types=["postgres table name"])
+    table_name: str | None = OutputField(
+        example_values=["users"], cef_types=["postgres table name"]
+    )
     table_schema: str | None = OutputField(example_values=["public"])
     udt_catalog: str | None = OutputField(example_values=["postgres"])
     udt_name: str | None = OutputField(example_values=["bpchar"])
@@ -81,13 +85,17 @@ class ListColumnsSummary(ActionOutput):
     total_columns: int
 
 
-def list_columns(params: ListColumnsParams, soar: SOARClient, asset: Asset) -> list[ListColumnsOutput]:
+def list_columns(
+    params: ListColumnsParams, soar: SOARClient, asset: Asset
+) -> list[ListColumnsOutput]:
     logger.progress("In action handler for: list_columns")
     table_name = params.table_name
     table_schema = params.table_schema
 
     with get_session(asset) as session:
-        query = "SELECT * FROM information_schema.tables WHERE table_name = %s and table_schema = %s;"
+        query = (
+            "SELECT * FROM information_schema.tables WHERE table_name = %s and table_schema = %s;"
+        )
         try:
             session._cursor.execute(query, (table_name, table_schema))
         except Exception as e:
@@ -97,7 +105,9 @@ def list_columns(params: ListColumnsParams, soar: SOARClient, asset: Asset) -> l
         if len(results) == 0:
             raise ActionFailure("The specified table could not be found")
 
-        query = "SELECT * FROM INFORMATION_SCHEMA.COLUMNS where table_name = %s and table_schema = %s;"
+        query = (
+            "SELECT * FROM INFORMATION_SCHEMA.COLUMNS where table_name = %s and table_schema = %s;"
+        )
         try:
             logger.debug("Executing query")
             session._cursor.execute(query, (table_name, table_schema))
@@ -105,7 +115,10 @@ def list_columns(params: ListColumnsParams, soar: SOARClient, asset: Asset) -> l
             raise ActionFailure(f"Error listing columns. Error string: '{e}'") from e
 
         columns = deduplicate_column_names(session._cursor.description)
-        result = [{columns[index]: column for index, column in enumerate(value)} for value in session._cursor.fetchall()]
+        result = [
+            {columns[index]: column for index, column in enumerate(value)}
+            for value in session._cursor.fetchall()
+        ]
 
     soar.set_summary(ListColumnsSummary(total_columns=len(result)))
     soar.set_message("Successfully listed all columns")

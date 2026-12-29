@@ -62,12 +62,17 @@ def create_connection(asset: Asset):
 
     unsupported_options = sorted(set(other) - ALLOWED_OTHER_OPTIONS)
     if unsupported_options:
-        raise ActionFailure("'other' contains unsupported connection parameter(s): " + ", ".join(unsupported_options))
+        raise ActionFailure(
+            "'other' contains unsupported connection parameter(s): "
+            + ", ".join(unsupported_options)
+        )
 
     asset_env = (asset.model_extra or {}).get("_reserved_environment_variables") or {}
     disable_tls = (asset_env.get(DISABLE_TLS_ENV_VAR) or {}).get("value")
     use_tls = str(disable_tls).strip().lower() not in ("true", "1", "yes")
-    other["sslmode"] = ("verify-full" if asset.verify_server_cert else "require") if use_tls else "disable"
+    other["sslmode"] = (
+        ("verify-full" if asset.verify_server_cert else "require") if use_tls else "disable"
+    )
 
     certificate = None
     try:
@@ -78,7 +83,13 @@ def create_connection(asset: Asset):
             other["sslrootcert"] = certificate.name
         if psycopg2 is None:
             raise ImportError("SOAR's PostgreSQL driver is unavailable")
-        return psycopg2.connect(user=asset.username, password=asset.password, dbname=asset.database, host=asset.host, **other)
+        return psycopg2.connect(
+            user=asset.username,
+            password=asset.password,
+            dbname=asset.database,
+            host=asset.host,
+            **other,
+        )
     except Exception as e:
         raise ActionFailure("Database connection failed") from e
     finally:

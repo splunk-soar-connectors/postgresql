@@ -17,7 +17,9 @@ from datetime import date, datetime
 
 def get_format_vars(format_vars):
     if format_vars:
-        format_vars = next(csv.reader([format_vars], quotechar='"', skipinitialspace=True, escapechar="\\"))
+        format_vars = next(
+            csv.reader([format_vars], quotechar='"', skipinitialspace=True, escapechar="\\")
+        )
     return format_vars
 
 
