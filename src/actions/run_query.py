@@ -21,7 +21,6 @@ from ..asset import Asset
 from ..auth import get_session
 from ..utils import get_format_vars, get_rows
 
-
 logger = getLogger()
 
 RUN_QUERY_VERBOSE = (

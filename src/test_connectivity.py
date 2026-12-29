@@ -18,7 +18,6 @@ from soar_sdk.logging import getLogger
 from .asset import Asset
 from .auth import get_session
 
-
 logger = getLogger()
 
 

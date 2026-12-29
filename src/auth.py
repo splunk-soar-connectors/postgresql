@@ -21,7 +21,6 @@ from soar_sdk.logging import getLogger
 
 from .asset import Asset
 
-
 try:
     import psycopg2
 except ImportError:  # SOAR provides psycopg2 at runtime, but the SDK build environment does not.

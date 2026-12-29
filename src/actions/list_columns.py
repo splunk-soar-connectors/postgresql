@@ -21,7 +21,6 @@ from ..asset import Asset
 from ..auth import get_session
 from ..utils import deduplicate_column_names
 
-
 logger = getLogger()
 
 
